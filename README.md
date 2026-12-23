@@ -95,6 +95,25 @@ python scripts/vault.py search 配色
 
 ---
 
+## 单独仓库（每个 skill 可独立安装）
+
+| 技能 | 仓库 |
+|---|---|
+| text-polish | https://github.com/834060350/text-polish |
+| summary-maker | https://github.com/834060350/summary-maker |
+| book-distill | https://github.com/834060350/book-distill |
+| teacher-feedback | https://github.com/834060350/teacher-feedback |
+| portfolio-review | https://github.com/834060350/portfolio-review |
+| resume-review | https://github.com/834060350/resume-review |
+| freelance-kit | https://github.com/834060350/freelance-kit |
+| design-critique | https://github.com/834060350/design-critique |
+| collection-db | https://github.com/834060350/collection-db |
+| lesson-prep | https://github.com/834060350/lesson-prep |
+
+每个单仓都带：`SKILL.md` + `references/` + `examples/` + `README.md`（它解决什么 / 什么时候用 / 特性 / 安装 / 示例 / 边界）+ `LICENSE`（MIT）。
+
+---
+
 ## 五、目录
 
 ```
