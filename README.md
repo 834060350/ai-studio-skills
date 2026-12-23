@@ -110,7 +110,9 @@ python scripts/vault.py search 配色
 | collection-db | https://github.com/834060350/collection-db |
 | lesson-prep | https://github.com/834060350/lesson-prep |
 
-每个单仓都带：`SKILL.md` + `references/` + `examples/` + `README.md`（它解决什么 / 什么时候用 / 特性 / 安装 / 示例 / 边界）+ `LICENSE`（MIT）。
+每个单仓都带：`SKILL.md` + `references/` + `examples/` + `README.md`（它解决什么 / 什么时候用 / 特性 / 安装 / 示例 / 边界）+ `LICENSE`（MIT）。全部已发布。
+
+个人主页：[834060350/834060350](https://github.com/834060350/834060350)
 
 ---
 

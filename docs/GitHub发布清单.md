@@ -21,7 +21,7 @@
 | freelance-kit | https://github.com/834060350/freelance-kit | ✅ 已发布 |
 | design-critique | https://github.com/834060350/design-critique | ✅ 已发布 |
 | collection-db | https://github.com/834060350/collection-db | ✅ 已发布 |
-| lesson-prep | https://github.com/834060350/lesson-prep | ⏳ 待创建（GitHub 限制：新建仓库过多过快，约 1 小时后重试） |
+| lesson-prep | https://github.com/834060350/lesson-prep | ✅ 已发布 |
 
 ## 每个单仓包含
 
@@ -40,8 +40,17 @@ LICENSE             MIT
 - [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills)：索引条目格式 `- [name](repo) - 一句话`
 - 单技能仓库（如 Markdown-to-EPUB skill）：README 讲清 Overview / Features / Structure / Installation / Usage + 示例
 
-## 待办
+## 个人主页仓库
 
-- 等 GitHub 仓库创建限流解除后，创建并推送 `lesson-prep`（本地已就绪：`D:\开发与咨询\skill-repos\lesson-prep`）
-- 给 `lesson-prep` 补 topics（ai-skills / agent-skills / chinese / skills）
-- 可选：把 awesome-claude-skills 的 PR 提上去（需要 fork + PR）
+- **834060350/834060350**：https://github.com/834060350/834060350 （GitHub Profile README：10 个 skill 表 + 其他作品）
+
+## awesome-claude-skills
+
+- Fork：https://github.com/834060350/awesome-claude-skills （master 已加 10 条推荐条目，commit 08c1eaf）
+- 上游 `ComposioHQ/awesome-claude-skills` **限制仅协作者可开 PR**（compare 页面提示 "An owner of this repository has limited the ability to open a pull request to users that are collaborators"），所以 PR 未提交；fork 保留可供查看
+- 以后若上游开放，或可给其他 awesome 列表投稿
+
+## 完成状态
+
+- 全部 10 个单仓 + 合集仓 + 个人主页仓库：已发布
+- 待办：无（可选：给其他 awesome list 投稿 / 写一篇发布说明）
