@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>text-polish · 通用文本润色 · Demo</title>
+<style>
+:root{
+  --bg:#0b0b0c;--panel:#111113;--field:#17171a;--line:#232326;--soft:#1a1a1d;
+  --text:#f4f4f5;--text2:#a1a1aa;--text3:#6b6b74;
+  --accent:#3b82f6;--green:#22c55e;--orange:#f59e0b;--red:#ef4444;--purple:#a78bfa;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 22px 60px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{font-size:22px;letter-spacing:-.3px}
+.badge{font-size:11px;color:var(--text3);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.sub{color:var(--text2);font-size:13px;margin-bottom:22px}
+.note{font-size:11.5px;color:var(--text3);border-left:2px solid var(--line);padding-left:10px;margin-bottom:24px}
+.scorebar{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:22px;flex-wrap:wrap}
+.big{font-size:34px;font-weight:750;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.big small{font-size:12px;color:var(--text3);font-weight:400}
+.arrow{color:var(--text3);font-size:20px}
+.delta{font-size:12px;color:var(--green);border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);border-radius:20px;padding:2px 10px}
+.legend{margin-left:auto;font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-size:12px;letter-spacing:.6px;color:var(--text3);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.r{background:var(--red)} .dot.g{background:var(--green)}
+.txt{font-size:14px;white-space:pre-wrap}
+mark.bad{background:rgba(239,68,68,.14);color:#ffb4ae;border-bottom:1px dashed rgba(239,68,68,.5);border-radius:3px;padding:0 2px}
+mark.todo{background:rgba(245,158,11,.14);color:#fcd34d;border-bottom:1px dashed rgba(245,158,11,.5);border-radius:3px;padding:0 2px}
+.dims{margin-bottom:22px}
+.dim{display:grid;grid-template-columns:120px 1fr 1fr 56px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--soft);font-size:12.5px}
+.dim:last-child{border-bottom:0}
+.dim .name{color:var(--text2)}
+.bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.bar.b i{background:var(--red)} .bar.a i{background:var(--green)}
+.dim .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)}
+.dim .num b{color:var(--text)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;color:var(--text3);font-weight:600;font-size:11px;letter-spacing:.4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px dashed var(--soft);vertical-align:top}
+.tbl td:first-child{color:var(--text3);width:38%}
+.tbl td:nth-child(2){color:var(--text3);width:20%}
+.tbl td:nth-child(3){color:var(--text)}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.nx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.nx b{font-size:12px;color:var(--accent);display:block;margin-bottom:4px}
+.nx p{font-size:12.5px;color:var(--text2)}
+.foot{margin-top:32px;font-size:11px;color:var(--text3);line-height:1.8}
+@media (max-width:860px){
+  .cols{grid-template-columns:1fr}.next{grid-template-columns:1fr}
+  .dim{grid-template-columns:92px 1fr 1fr 46px;gap:8px}
+  .wrap{padding:22px 14px 50px}
+}
+@media print{ body{background:#fff;color:#111} .card,.nx,.scorebar{border-color:#ddd;background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>text-polish · 通用文本润色</h1>
+    <span class="badge">AI Skill Demo</span>
+    <span class="badge">案例 01 · 个人陈述草稿</span>
+  </div>
+  <p class="sub">五维打分 → 逐段批注 → 改写 → 空话替换表。改写只换表达与组织，<b style="color:var(--text)">不添加原文没有的事实</b>。</p>
+  <p class="note">演示素材为虚构草稿，用于展示技能输出；不是真实申请人材料。</p>
+
+  <div class="scorebar">
+    <div class="big">54<small> / 100</small></div>
+    <div class="arrow">→</div>
+    <div class="big" style="color:var(--green)">68<small> / 100</small></div>
+    <span class="delta">待补 3 处事实后可到 80+</span>
+    <div class="legend">
+      <span><i style="background:rgba(239,68,68,.6)"></i>空话 / 套话</span>
+      <span><i style="background:rgba(245,158,11,.7)"></i>[待补：缺少的事实]</span>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2><span class="dot r"></span>BEFORE · 原稿（1 段）</h2>
+      <div class="txt"><mark class="bad">在当今社会，设计行业正在飞速发展</mark>，作为一名设计专业的学生，<mark class="bad">我从小就对设计充满了浓厚的兴趣</mark>。<mark class="bad">我认为</mark>设计不仅仅是一种技能，更是一种发现问题、解决问题的方式。在大学期间，我<mark class="bad">认真学习专业知识，积极参加各种实践活动，不断提升自己的综合素质</mark>。我曾经参与过一个品牌视觉设计的项目，在团队中我负责海报设计的工作，<mark class="bad">通过这次经历，我深刻地认识到了团队合作的重要性</mark>，<mark class="bad">也锻炼了我的沟通能力和表达能力</mark>。同时，我也积极参加各类比赛，虽然结果并不理想，但<mark class="bad">我从中收获了很多宝贵的经验</mark>。<mark class="bad">我相信，通过我的不断努力，我一定能够成为一名优秀的设计师，为社会创造更大的价值。</mark></div>
+    </div>
+    <div class="card">
+      <h2><span class="dot g"></span>AFTER · 改写版</h2>
+      <div class="txt">我是设计专业的学生。本科期间做过一个品牌视觉项目，团队里我负责海报——<mark class="todo">[待补：项目名称/客户/时间]</mark>。这张海报让我第一次认真想“设计是给谁看的”：在此之前我画东西先想好看；做完这个项目之后，我开始先问信息顺序和受众。
+
+我也投过比赛，结果不理想——<mark class="todo">[待补：比赛名称与结果]</mark>。但评审意见我留了下来，后来做<mark class="todo">[待补：下一个项目]</mark>时按它改过一版。
+
+现在我的方向是<mark class="todo">[待补：具体方向]</mark>，最想补的是<mark class="todo">[待补：一个具体短板]</mark>。未来六个月，我先完成<mark class="todo">[待补：一个能拿出手的项目]</mark>，再决定要不要往这个方向继续深耕。</div>
+    </div>
+  </div>
+
+  <div class="card dims">
+    <h2>五维评分</h2>
+    <div class="dim"><span class="name">动机与目标</span><div class="bar b"><i style="width:50%"></i></div><div class="bar a"><i style="width:65%"></i></div><span class="num">10 → <b>13</b></span></div>
+    <div class="dim"><span class="name">具体性与证据</span><div class="bar b"><i style="width:35%"></i></div><div class="bar a"><i style="width:50%"></i></div><span class="num">7 → <b>10</b></span></div>
+    <div class="dim"><span class="name">匹配度</span><div class="bar b"><i style="width:50%"></i></div><div class="bar a"><i style="width:60%"></i></div><span class="num">10 → <b>12</b></span></div>
+    <div class="dim"><span class="name">结构</span><div class="bar b"><i style="width:65%"></i></div><div class="bar a"><i style="width:80%"></i></div><span class="num">13 → <b>16</b></span></div>
+    <div class="dim"><span class="name">语言</span><div class="bar b"><i style="width:80%"></i></div><div class="bar a"><i style="width:85%"></i></div><span class="num">16 → <b>17</b></span></div>
+  </div>
+
+  <div class="card">
+    <h2>空话替换表（节选）</h2>
+    <table class="tbl">
+      <tr><th>原句</th><th>问题</th><th>改成</th></tr>
+      <tr><td>在当今社会，设计行业正在飞速发展</td><td>开头套话</td><td>删，直接写第一件事</td></tr>
+      <tr><td>我从小就对设计充满了浓厚的兴趣</td><td>无法验证</td><td>写具体触发点</td></tr>
+      <tr><td>不断提升自己的综合素质</td><td>抽象</td><td>写具体能力：排版/建模/沟通/数据</td></tr>
+      <tr><td>深刻地认识到了团队合作的重要性</td><td>廉价感悟</td><td>写“后来我改了什么做法”</td></tr>
+      <tr><td>收获了很多宝贵的经验</td><td>空</td><td>写具体是哪一条经验</td></tr>
+      <tr><td>我相信，通过我的不断努力，我一定能够…</td><td>结尾口号</td><td>写未来 6 个月要完成的事</td></tr>
+      <tr><td>为社会创造更大的价值</td><td>谁都能说</td><td>写你要解决的具体问题</td></tr>
+    </table>
+  </div>
+
+  <div class="next">
+    <div class="nx"><b>下一步 1</b><p>补 3 个事实：品牌项目的名字/时间/你的改动；比赛名称与评审意见；未来 6 个月的具体目标。</p></div>
+    <div class="nx"><b>下一步 2</b><p>只补动作、数字、场景，别补“感想”。用事实代替形容词。</p></div>
+    <div class="nx"><b>下一步 3</b><p>换掉开场和结尾：开场从事情写起，结尾落在时间表上。</p></div>
+  </div>
+
+  <p class="foot">
+    技能文件：<code>skills/text-polish/SKILL.md</code> ｜ 评分锚点：<code>references/rubric.md</code> ｜ 词表：<code>references/cliches.md</code><br>
+    示例 02（公众号段落 59 → 76）见 <code>examples/case-02-*.md</code>。
+  </p>
+</div>
+</body>
+</html>

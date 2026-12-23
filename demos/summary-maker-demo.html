@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>summary-maker · 结构化总结 · Demo</title>
+<style>
+:root{
+  --bg:#0b0b0c;--panel:#111113;--field:#17171a;--line:#232326;--soft:#1a1a1d;
+  --text:#f4f4f5;--text2:#a1a1aa;--text3:#6b6b74;
+  --accent:#3b82f6;--green:#22c55e;--orange:#f59e0b;--red:#ef4444;--purple:#a78bfa;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 22px 60px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{font-size:22px;letter-spacing:-.3px}
+.badge{font-size:11px;color:var(--text3);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.sub{color:var(--text2);font-size:13px;margin-bottom:22px}
+.note{font-size:11.5px;color:var(--text3);border-left:2px solid var(--line);padding-left:10px;margin-bottom:20px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{height:30px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;font-family:var(--font)}
+.tab.on{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-size:12px;letter-spacing:.6px;color:var(--text3);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.r{background:var(--red)} .dot.g{background:var(--green)} .dot.b{background:var(--accent)}
+.raw{font-size:13px;color:var(--text2);white-space:pre-wrap}
+.out{font-size:13.5px;white-space:pre-wrap}
+.out b{color:var(--text)}
+.sec{margin-bottom:16px}
+.sec:last-child{margin-bottom:0}
+.sec h3{font-size:11px;letter-spacing:.5px;color:var(--text3);margin-bottom:6px;font-weight:600}
+.todo{display:inline-block;font-size:11px;color:#fcd34d;background:rgba(245,158,11,.12);border:1px dashed rgba(245,158,11,.45);border-radius:4px;padding:0 4px}
+.ul{list-style:none}
+.ul li{position:relative;padding-left:14px;margin-bottom:5px}
+.ul li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--text3)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;color:var(--text3);font-weight:600;font-size:11px;padding:7px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px 8px;border-bottom:1px dashed var(--soft);vertical-align:top}
+.tbl td:first-child{color:var(--text)}
+.tbl td:nth-child(2),.tbl td:nth-child(3){color:var(--text2)}
+.chk{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--text2)}
+.pill.ok{color:var(--green);border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.07)}
+.foot{margin-top:30px;font-size:11px;color:var(--text3);line-height:1.8}
+@media (max-width:860px){.cols{grid-template-columns:1fr}.wrap{padding:22px 14px 50px}}
+@media print{body{background:#fff;color:#111}.card{border-color:#ddd;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>summary-maker · 结构化总结</h1>
+    <span class="badge">AI Skill Demo</span>
+    <span class="badge">两个模式：课堂 / 会议</span>
+  </div>
+  <p class="sub">把随手记、口语记录压成「3 行要点 + 结构块 + 待办 + 下次重点」。<b style="color:var(--text)">不编造、不把推测写成事实、待办必须有人。</b></p>
+  <p class="note">演示素材为虚构记录，用于展示技能输出。橙色 <span class="todo">[待确认]</span> 表示原始记录里没有、需要人去补的信息——技能不会替你编。</p>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="cls">课堂（家教）</button>
+    <button class="tab" data-tab="meet">会议</button>
+  </div>
+
+  <!-- 课堂 -->
+  <div class="panel on" id="cls">
+    <div class="cols">
+      <div class="card">
+        <h2><span class="dot r"></span>BEFORE · 课后随手记</h2>
+        <div class="raw">12/15 四年级 数学
+- 小数乘法还是不太行，竖式位置老错
+- 讲了 0.3×0.4 那种，他说 0.12 对了
+- 作业第3页 1-6 题
+- 上课有点走神，后来用零食好了点（别写）
+- 下次讲小数除法
+- 妈妈说这次单元测 78，计算扣了 8 分</div>
+      </div>
+      <div class="card">
+        <h2><span class="dot g"></span>AFTER · 家长版 / 学生版</h2>
+        <div class="sec">
+          <h3>家长版</h3>
+          <div class="out">【家长版】
+今天学了：小数乘法（重点练竖式定位）、0.3×0.4 这类小数相乘。
+掌握情况：0.3×0.4 已经能算对；竖式位置容易错，还不熟。
+下次重点：小数除法开新内容，先回头再过一遍竖式定位。
+作业：第 3 页 1–6 题。</div>
+        </div>
+        <div class="sec">
+          <h3>学生版</h3>
+          <div class="out">【今天做的事】
+1. 练小数乘法竖式
+2. 做 0.3×0.4 这类小数相乘
+
+【还不熟的】
+- 竖式里小数点的位置还是会放错
+
+【下次上课前】
+- [ ] 第 3 页 1–6 题
+
+【下次重点】
+- 小数除法</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot b"></span>待确认与自检</h2>
+      <div class="sec"><h3>待确认</h3>
+        <ul class="ul">
+          <li><span class="todo">[待确认]</span> 单元测 78 分、计算扣 8 分 —— 要不要写进家长版？建议加一句“计算扣分主要在小数乘法竖式”</li>
+          <li><span class="todo">[待确认]</span> 作业是否只有第 3 页 1–6 题</li>
+        </ul>
+      </div>
+      <div class="sec"><h3>自检</h3>
+        <div class="chk">
+          <span class="pill ok">3 行要点陌生人也看得懂</span>
+          <span class="pill ok">没有把推测写成事实</span>
+          <span class="pill ok">待办有动词、有出处</span>
+          <span class="pill ok">没有新增数字与事件</span>
+          <span class="pill ok">读完知道下一步</span>
+        </div>
+      </div>
+      <div class="sec"><h3>写法说明</h3>
+        <ul class="ul">
+          <li>家长版不写“走神”这类评价，只写行为（“计算时容易漏进位”）</li>
+          <li>掌握情况只用三档：会 / 还不熟 / 需要再练</li>
+          <li>学生版是清单，不是文章</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 会议 -->
+  <div class="panel" id="meet">
+    <div class="cols">
+      <div class="card">
+        <h2><span class="dot r"></span>BEFORE · 周会随手记</h2>
+        <div class="raw">周三会 12/16 下午 大家都到了
+- 毕业展下周四布展？好像是下周四，要问展务
+- 展板印刷找老陈，价格还没谈，大概 80 一张？不确定
+- 海报主视觉 三个方向 大家选 B，说 B 更像我们，A 太满
+- 小林说客户那边希望加一个二维码，我们觉得没必要但可以加
+- 客户 A 的报价要再改，之前报的 1 万 2，现在加了视频，可能要加两千
+- 谁跟进报价？没人认领，先记着
+- 下次会下周三同一时间
+- 另外老板说这个月要把作品集网站弄出来，没说什么时候</div>
+      </div>
+      <div class="card">
+        <h2><span class="dot g"></span>AFTER · 会议纪要</h2>
+        <div class="sec"><h3>会议要点</h3>
+          <ul class="ul">
+            <li>12/16 周三下午 ｜ 全员</li>
+            <li>主视觉三选一，定 <b>B 方向</b>；B 更像团队，A 太满</li>
+            <li>客户 A 报价因加视频需上浮，但负责人未定</li>
+          </ul>
+        </div>
+        <div class="sec"><h3>已定事项</h3>
+          <ul class="ul">
+            <li>海报主视觉采用 <b>B 方向</b>（大家表决）</li>
+            <li>客户 A 报价要改：原 1.2 万，加视频后预计 +2,000（估算，未定稿）</li>
+            <li>下次会议：下周三同一时间</li>
+          </ul>
+        </div>
+        <div class="sec"><h3>待办</h3>
+          <table class="tbl">
+            <tr><th>事项</th><th>谁</th><th>截止</th></tr>
+            <tr><td>向展务确认毕业展布展时间</td><td><span class="todo">[待确认]</span></td><td>尽快</td></tr>
+            <tr><td>找老陈谈展板印刷价（暂估 80/张）</td><td><span class="todo">[待确认]</span></td><td>尽快</td></tr>
+            <tr><td>改客户 A 报价（含视频）</td><td><span class="todo">[待确认]</span></td><td><span class="todo">[待确认]</span></td></tr>
+            <tr><td>决定是否加二维码</td><td><span class="todo">[待确认]</span></td><td><span class="todo">[待确认]</span></td></tr>
+            <tr><td>作品集网站上线</td><td>老板提出，未定负责人</td><td><span class="todo">[待确认]</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot b"></span>分歧 / 风险 / 下次会议</h2>
+      <div class="cols" style="margin:0">
+        <div>
+          <div class="sec"><h3>待讨论 / 分歧</h3>
+            <ul class="ul"><li><b>二维码</b>：客户希望加；团队觉得没必要但可加 → 未定</li></ul>
+          </div>
+          <div class="sec"><h3>风险 / 待确认</h3>
+            <ul class="ul">
+              <li><span class="todo">[待确认]</span> 布展时间 —— “好像是下周四”，记录人也不确定</li>
+              <li><span class="todo">[待确认]</span> 客户 A 加 2,000 是估算，需正式报价</li>
+              <li>作品集网站：老板提了，但没时间没负责人，容易掉</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="sec"><h3>下次会议</h3>
+            <ul class="ul"><li>时间：下周三同一时间</li><li>议题：布展 / 印刷 / 报价 / 二维码 / 作品集网站</li></ul>
+          </div>
+          <div class="sec"><h3>写法说明</h3>
+            <ul class="ul">
+              <li>“决定”只放真正定下来的；“要改报价”是任务，金额是估算 → 放待办+待确认</li>
+              <li>分歧两边都保留，不替他们拍板</li>
+              <li>没人认领的写 [待确认]——把“没人管”显性化</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">
+    技能文件：<code>skills/summary-maker/SKILL.md</code> ｜ 四种模式模板：<code>references/modes.md</code><br>
+    源案例：<code>examples/case-01-*.md</code>（课堂）、<code>examples/case-02-*.md</code>（会议）
+  </p>
+</div>
+<script>
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById(t.dataset.tab).classList.add('on');
+}));
+</script>
+</body>
+</html>

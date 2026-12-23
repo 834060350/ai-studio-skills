@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>艺栈 · AI 文本工作台</title>
+<style>
+:root{
+  --bg:#0b0b0c;--panel:#111113;--field:#17171a;--line:#232326;--soft:#1a1a1d;
+  --text:#f4f4f5;--text2:#a1a1aa;--text3:#6b6b74;
+  --accent:#3b82f6;--green:#22c55e;--orange:#f59e0b;--red:#ef4444;--purple:#a78bfa;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 70px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.top h1{font-size:20px;letter-spacing:-.3px}
+.badge{font-size:11px;color:var(--text3);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+.sub{color:var(--text2);font-size:12.5px;margin-bottom:18px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{height:32px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--font)}
+.tab.on{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.5px;color:var(--text3);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-weight:400;letter-spacing:0}
+textarea,select,input[type=text]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:var(--font);font-size:13.5px;line-height:1.75;padding:12px 14px;outline:none;resize:vertical}
+textarea:focus,select:focus,input:focus{border-color:var(--accent)}
+textarea{min-height:220px}
+.small{min-height:0}
+label{display:block;font-size:11px;color:var(--text3);margin:10px 0 5px;letter-spacing:.3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{height:34px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:12.5px;cursor:pointer;font-family:var(--font)}
+.btn:hover{border-color:var(--text3)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{color:var(--text3);border-color:transparent;padding:0 8px}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.score{font-size:40px;font-weight:750;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1}
+.score small{font-size:12px;color:var(--text3);font-weight:400;letter-spacing:0}
+.grade{font-size:12px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);color:var(--text2)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto}
+.stat{font-size:11px;color:var(--text3);text-align:center}
+.stat b{display:block;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
+mark{background:rgba(239,68,68,.16);color:#ffb4ae;border-bottom:1px dashed rgba(239,68,68,.55);border-radius:3px;padding:0 2px}
+mark.y{background:rgba(245,158,11,.15);color:#fcd34d;border-bottom-color:rgba(245,158,11,.5)}
+mark.b{background:rgba(59,130,246,.16);color:#93b8ff;border-bottom-color:rgba(59,130,246,.5)}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--text3);margin-bottom:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
+.txtbox{font-size:13.5px;white-space:pre-wrap;line-height:1.9;max-height:420px;overflow:auto}
+.issue{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--soft);font-size:12.5px}
+.issue:last-child{border-bottom:0}
+.tag{flex:0 0 auto;font-size:10px;padding:1px 7px;border-radius:5px;background:var(--field);color:var(--text2);height:20px;line-height:19px}
+.tag.hot{background:rgba(239,68,68,.12);color:#ff9d96}
+.tag.warn{background:rgba(245,158,11,.12);color:#fcd34d}
+.tag.blue{background:rgba(59,130,246,.12);color:#93b8ff}
+.issue .fix{color:var(--text3)}
+.issue .orig{color:var(--text2)}
+.out{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;white-space:pre-wrap;line-height:1.8;margin-bottom:10px}
+.out h3{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.4px;margin-bottom:6px}
+.copy{margin-top:6px}
+.hint{font-size:11px;color:var(--text3);line-height:1.7;margin-top:8px}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--text2)}
+.pill.ok{color:var(--green);border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.07)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.foot{margin-top:26px;font-size:11px;color:var(--text3);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">艺</div>
+    <h1>艺栈 · AI 文本工作台</h1>
+    <span class="badge">离线可用 · 纯前端</span>
+    <span class="badge">3 个工具</span>
+  </div>
+  <p class="sub">把文本体检、结构化总结、难沟通话术做成一个随手能开的工作台。数据不上传，全部在本机浏览器里跑。</p>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="check">文本体检</button>
+    <button class="tab" data-tab="sum">结构化总结</button>
+    <button class="tab" data-tab="talk">难沟通话术</button>
+  </div>
+
+  <!-- ============ 文本体检 ============ -->
+  <div class="panel on" id="check">
+    <div class="card">
+      <h2>贴一段文字 <span class="r"><button class="btn ghost" id="chkSample1">载入示例：个人陈述</button><button class="btn ghost" id="chkSample2">公众号段落</button></span></h2>
+      <textarea id="chkIn" placeholder="把要检查的文字贴在这里（个人陈述 / 公众号 / 简历 / 报告）…"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="chkGo">开始体检</button>
+        <button class="btn" id="chkClear">清空</button>
+        <span class="hint" style="margin:0">规则版：检查空话、套话、长句、重复词。只做提示，不改写。</span>
+      </div>
+    </div>
+    <div id="chkRes"></div>
+  </div>
+
+  <!-- ============ 结构化总结 ============ -->
+  <div class="panel" id="sum">
+    <div class="grid2">
+      <div class="card">
+        <h2>原始记录 <span class="r"><button class="btn ghost" id="sumSample">载入示例</button></span></h2>
+        <label>类型</label>
+        <select id="sumType"><option value="cls">课堂（家教）</option><option value="meet">会议</option></select>
+        <label>每行一条随手记（可带 - 开头）</label>
+        <textarea id="sumIn" placeholder="12/15 四年级 数学&#10;- 小数乘法还是不太行，竖式位置老错&#10;- 讲了 0.3×0.4 那种，他说 0.12 对了&#10;- 作业第3页 1-6 题&#10;- 下次讲小数除法"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="sumGo">生成</button><button class="btn" id="sumClear">清空</button></div>
+        <p class="hint">规则版：把每一行当成一条事实，自动分到「要点 / 决定 / 待办 / 待确认」。记录里没有的一律留 [待确认]，不替你编。</p>
+      </div>
+      <div class="card">
+        <h2>结果</h2>
+        <div id="sumOut"><p class="hint" style="margin:0">点「生成」后这里出现结果。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 难沟通话术 ============ -->
+  <div class="panel" id="talk">
+    <div class="grid2">
+      <div class="card">
+        <h2>场景</h2>
+        <label>要谈什么</label>
+        <select id="tkScene">
+          <option value="slow">进度慢 / 拖期</option>
+          <option value="refund">对方想退费 / 取消</option>
+          <option value="price">提价</option>
+          <option value="extra">临时加需求</option>
+          <option value="renew">不想续费</option>
+        </select>
+        <label>对谁说</label>
+        <select id="tkWho"><option value="家长">家长</option><option value="客户">客户</option><option value="同事">同事 / 合作方</option></select>
+        <label>你手里的事实 / 底线（可选，一句话）</label>
+        <input type="text" id="tkFact" placeholder="例如：已经改了三版；最早下周三能交；价格最多让 10%">
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="tkGo">生成三版话术</button></div>
+        <p class="hint">每个场景给温和 / 中性 / 坚定三版，直接挑一版改。</p>
+      </div>
+      <div class="card">
+        <h2>话术</h2>
+        <div id="tkOut"><p class="hint" style="margin:0">选好场景后点「生成三版话术」。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">艺栈 · AI 文本工作台 ｜ 纯前端单文件，离线可用 ｜ 规则版引擎，可接任意大模型升级为生成式 ｜ 与 AI-Skill-Pack 的 text-polish / summary-maker 配套。</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= 通用 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(()=>t.classList.remove('show'), 1400); }
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+  t.classList.add('on'); document.getElementById(t.dataset.tab).classList.add('on');
+}));
+function copyText(txt){ navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>toast('已复制')).catch(()=>toast('复制失败')); }
+
+/* ================= 文本体检 ================= */
+const CLICHES = [
+  ['在当今社会','套话','删掉，直接写事实'],['随着.{0,8}的发展','套话','删掉，直接写事实'],['从小到大','套话','写具体触发点'],['充满.{0,4}兴趣','套话','写具体触发点'],['众所周知','套话','删'],
+  ['我认为','套话','直接说判断'],['在我看来','套话','直接说判断'],['不可否认','套话','删'],['综上所述','套话','删或换成新判断'],['总而言之','套话','删'],
+  ['认真','空话','换成做了什么'],['积极','空话','换成做了什么'],['努力','空话','换成做了什么'],['不断提升','空话','写具体能力'],['综合素质','空话','写具体能力'],['丰富.{0,4}阅历','空话','写看到什么、改了什么'],['宝贵','空话','写具体哪一条'],['优异','空话','写数字/排名'],['深刻','空话','写"后来改了什么做法"'],['受益匪浅','空话','写你学会了哪一点'],
+  ['进行.{0,3}(设计|讨论|分析|研究)','弱动词','直接写动词'],['承担.{0,6}工作','弱动词','写你做的哪部分'],['参与.{0,6}项目','弱动词','用动词写你的动作'],['致力于','弱动词','直接写目标'],['着力于','弱动词','直接写目标'],
+  ['首先','连接词','用内容推进，确实要列才用'],['其次','连接词','用内容推进'],['最后','连接词','用内容推进'],['不仅.{0,12}而且','连接词','拆成两句短的'],['一方面','连接词','拆成两句'],['另一方面','连接词','拆成两句'],
+  ['我相信','口号','写下一步计划'],['一定能够','口号','写下一步计划'],['为社会创造','口号','写你要解决的问题'],['在未来的日子里','口号','写时间+动作'],['希望能够成为','口号','写接下来6个月要做的第一件事'],
+  ['荣幸','中式表达','删'],['不可否认的是','中式表达','删'],['在某种程度上','中式表达','说清程度或删'],['具有一定的意义','中式表达','写具体作用'],['对于.{0,8}而言','中式表达','改成"…需要…"'],
+  ['赋能','黑话','写具体动作'],['抓手','黑话','写具体动作'],['闭环','黑话','写具体动作'],['心智','黑话','写具体动作'],['让我明白了一个深刻的道理','套话','写那件事本身']
+];
+const VAGUE = ['非常','比较','很多','一些','各种','一系列','十分','极其','相当','有所','进一步','更加','不断','持续','大力','全面','深入'];
+const SAMPLES = [
+`在当今社会，设计行业正在飞速发展，作为一名设计专业的学生，我从小就对设计充满了浓厚的兴趣。我认为设计不仅仅是一种技能，更是一种发现问题、解决问题的方式。在大学期间，我认真学习专业知识，积极参加各种实践活动，不断提升自己的综合素质。我曾经参与过一个品牌视觉设计的项目，在团队中我负责海报设计的工作，通过这次经历，我深刻地认识到了团队合作的重要性，也锻炼了我的沟通能力和表达能力。同时，我也积极参加各类比赛，虽然结果并不理想，但我从中收获了很多宝贵的经验。我相信，通过我的不断努力，我一定能够成为一名优秀的设计师，为社会创造更大的价值。`,
+`在当今这个AI技术飞速发展的时代，作为一名设计师，我深刻地认识到，掌握AI工具对于我们来说是非常重要的。AI不仅可以提高我们的工作效率，还可以激发我们的创造力。因此，我们应该积极拥抱AI，不断学习，才能不被时代所淘汰。`
+];
+function splitSentences(t){ return t.split(/[。！？!?；;\n]+/).map(s=>s.trim()).filter(Boolean); }
+
+function analyzeText(raw){
+  const text = raw.trim();
+  const chars = text.replace(/\s/g,'').length;
+  const sents = splitSentences(text);
+  const avg = sents.length ? Math.round(sents.reduce((a,s)=>a+s.length,0)/sents.length) : 0;
+  const patterns = [];
+  CLICHES.forEach(([p, type, fix]) => {
+    let re; try{ re = new RegExp(p, 'g'); }catch(e){ return; }
+    let m, n = 0; while((m = re.exec(text)) !== null){ n++; if(n>20) break; }
+    if(n) patterns.push({ p, type, fix, n });
+  });
+  const byType = {};
+  patterns.forEach(x => { byType[x.type] = (byType[x.type]||0) + x.n; });
+  const longSents = sents.filter(s => s.length >= 55);
+  const vagueHits = [];
+  VAGUE.forEach(v => { const n = (text.match(new RegExp(v,'g'))||[]).length; if(n) vagueHits.push({v,n}); });
+  // 重复 3-gram 词
+  const words = text.replace(/[^\u4e00-\u9fa5]/g,' ').split(/\s+/).filter(Boolean);
+  const grams = {};
+  words.forEach(w => { for(let i=0;i+3<=w.length;i++){ const g = w.slice(i,i+3); grams[g] = (grams[g]||0)+1; } });
+  const repeats = Object.entries(grams).filter(([,c]) => c >= 3).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const types = Object.keys(byType).length;
+  let deduct = 0;
+  deduct += Math.min(24, (byType['套话']||0)*3 + (byType['空话']||0)*3 + (byType['口号']||0)*3 + (byType['黑话']||0)*3 + (byType['中式表达']||0)*2 + (byType['弱动词']||0)*2 + (byType['连接词']||0)*2);
+  deduct += Math.min(10, longSents.length*2);
+  deduct += Math.min(8, repeats.reduce((a,x)=>a+x[1],0)*1.2);
+  deduct += Math.min(8, vagueHits.reduce((a,x)=>a+x.n,0));
+  const score = Math.max(30, Math.min(100, Math.round(100 - deduct)));
+  return { text, chars, sents, avg, patterns, byType, longSents, vagueHits, repeats, score };
+}
+function highlight(text, patterns){
+  // 合并所有命中区间
+  const spans = [];
+  patterns.forEach(({p}) => {
+    let re; try{ re = new RegExp(p,'g'); }catch(e){ return; }
+    let m; while((m = re.exec(text)) !== null){ if(m[0].length) spans.push([m.index, m.index+m[0].length]); }
+  });
+  spans.sort((a,b)=>a[0]-b[0]);
+  const merged = [];
+  spans.forEach(s => { if(merged.length && s[0] <= merged[merged.length-1][1]) merged[merged.length-1][1] = Math.max(merged[merged.length-1][1], s[1]); else merged.push([...s]); });
+  let out = '', last = 0;
+  merged.forEach(([a,b]) => { out += esc(text.slice(last,a)) + '<mark>' + esc(text.slice(a,b)) + '</mark>'; last = b; });
+  out += esc(text.slice(last));
+  return out;
+}
+function renderCheck(raw){
+  const r = analyzeText(raw);
+  const typeList = Object.entries(r.byType).sort((a,b)=>b[1]-a[1]);
+  const grade = r.score >= 85 ? '干净' : r.score >= 70 ? '还行，能改' : r.score >= 55 ? '需要补事实' : '建议重写';
+  const issues = [];
+  r.patterns.sort((a,b)=>b.n-a.n).forEach(x => issues.push(`<div class="issue"><span class="tag hot">${esc(x.type)}×${x.n}</span><span class="orig">「${esc(x.p)}」</span><span class="fix">→ ${esc(x.fix)}</span></div>`));
+  r.longSents.slice(0,6).forEach(s => issues.push(`<div class="issue"><span class="tag warn">长句 ${s.length} 字</span><span class="orig">${esc(s.slice(0,46))}…</span><span class="fix">→ 拆成两句，一句一个意思</span></div>`));
+  r.repeats.forEach(([g,c]) => issues.push(`<div class="issue"><span class="tag blue">重复×${c}</span><span class="orig">「${esc(g)}」</span><span class="fix">→ 换个说法或删掉</span></div>`));
+  if(r.vagueHits.length) issues.push(`<div class="issue"><span class="tag warn">模糊词</span><span class="orig">${r.vagueHits.map(x=>esc(x.v)+'×'+x.n).join('、')}</span><span class="fix">→ 换成数字或具体动作</span></div>`);
+
+  const html = `
+  <div class="hero">
+    <div class="score">${r.score}<small> /100</small></div>
+    <span class="grade">${grade}</span>
+    <div class="stats">
+      <div class="stat"><b>${r.chars}</b>字数</div>
+      <div class="stat"><b>${r.sents.length}</b>句数</div>
+      <div class="stat"><b>${r.avg}</b>平均句长</div>
+      <div class="stat"><b>${typeList.reduce((a,x)=>a+x[1],0)}</b>空话/套话</div>
+      <div class="stat"><b>${r.longSents.length}</b>长句</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>原句标注 <span class="r" style="font-size:11px;color:var(--text3)">红 = 空话/套话/黑话</span></h2>
+      <div class="legend"><span><i style="background:rgba(239,68,68,.6)"></i>空话 / 套话</span></div>
+      <div class="txtbox">${highlight(r.text, r.patterns)}</div>
+    </div>
+    <div class="card">
+      <h2>问题清单 <span class="r" style="font-size:11px;color:var(--text3)">按命中次数排序</span></h2>
+      ${issues.length ? issues.join('') : '<p class="hint" style="margin:0">没发现明显问题。多读一遍，确认有没有能再具体的数字或例子。</p>'}
+    </div>
+  </div>
+  <div class="card">
+    <h2>怎么改（按问题多少排序）</h2>
+    <div class="row" style="gap:8px">
+      ${typeList.length ? typeList.map(([t,n])=>`<span class="pill">${esc(t)} ${n} 处</span>`).join('') : '<span class="pill ok">无</span>'}
+    </div>
+    <p class="hint">规则提示：把「空话/套话」换成具体动作、数字或场景；长句拆成两句；重复词换掉。要完整“评分 + 逐段批注 + 改写”，用配套的 text-polish skill。</p>
+  </div>`;
+  document.getElementById('chkRes').innerHTML = html;
+}
+$('#chkGo').addEventListener('click', () => {
+  const v = $('#chkIn').value.trim();
+  if(!v){ toast('先贴一段文字'); return; }
+  renderCheck(v);
+});
+$('#chkClear').addEventListener('click', () => { $('#chkIn').value = ''; $('#chkRes').innerHTML = ''; });
+$('#chkSample1').addEventListener('click', () => { $('#chkIn').value = SAMPLES[0]; renderCheck(SAMPLES[0]); });
+$('#chkSample2').addEventListener('click', () => { $('#chkIn').value = SAMPLES[1]; renderCheck(SAMPLES[1]); });
+
+/* ================= 结构化总结 ================= */
+const SUM_SAMPLE = {
+  cls: `12/15 四年级 数学
+- 小数乘法还是不太行，竖式位置老错
+- 讲了 0.3×0.4 那种，他说 0.12 对了
+- 作业第3页 1-6 题
+- 上课有点走神，后来用零食好了点（别写）
+- 下次讲小数除法
+- 妈妈说这次单元测 78，计算扣了 8 分`,
+  meet: `周三会 12/16 下午 大家都到了
+- 毕业展下周四布展？好像是下周四，要问展务
+- 展板印刷找老陈，价格还没谈，大概 80 一张？不确定
+- 海报主视觉 三个方向 大家选 B，说 B 更像我们，A 太满
+- 小林说客户那边希望加一个二维码，我们觉得没必要但可以加
+- 客户 A 的报价要再改，之前报的 1 万 2，现在加了视频，可能要加两千
+- 谁跟进报价？没人认领，先记着
+- 下次会下周三同一时间
+- 另外老板说这个月要把作品集网站弄出来，没说什么时候`
+};
+function cleanLines(raw){
+  return raw.split(/\n+/).map(s => s.replace(/^\s*[-*·]\s*/,'').trim()).filter(Boolean);
+}
+function buildSummary(raw, type){
+  const lines = cleanLines(raw);
+  if(!lines.length) return null;
+  const cue = (s, re) => re.test(s);
+  const dec = lines.filter(s => cue(s, /(定了|确定|选\s*[A-Za-z]|选择|通过|同意|采用|定了|定\s*[A-Za-z]|一致)/));
+  const todo = lines.filter(s => cue(s, /(要|得|改|找|问|跟进|确认|做|负责|联系|发|排|报价|谈)/) && !dec.includes(s));
+  const doubt = lines.filter(s => cue(s, /(好像|大概|可能|不确定|没说|不清楚|？|\?)/));
+  const disagree = lines.filter(s => cue(s, /(觉得|认为|希望|不同意|但是|但可以|建议)/) && !dec.includes(s) && !doubt.includes(s));
+  const key = lines.slice(0,3);
+  if(type === 'cls'){
+    const learned = lines.filter(s => /(讲|学|练|做|课|题|内容)/.test(s)).slice(0,2);
+    const next = lines.filter(s => /(下次|下节|下一)/.test(s))[0] || '[待确认：下次重点]';
+    const hw = lines.filter(s => /作业/.test(s))[0] || '[待确认：作业]';
+    const unsure = lines.filter(s => /(不太行|老错|有点|还是|不熟)/.test(s))[0] || '[待确认：掌握情况]';
+    return {
+      key: key.map(s=>`- ${s}`).join('\n'),
+      parent: `【家长版】\n今天学了：${learned.join('；') || '[待确认：今天学了什么]'}\n掌握情况：${unsure.replace(/^.*?(不太行|老错|不熟).*$/,'$1')}（原文如此，可改成「还不熟」）\n下次重点：${next}\n作业：${hw.replace(/^作业[:：]?\s*/,'')}`,
+      student: `【今天做的事】\n${learned.map((s,i)=>`${i+1}. ${s}`).join('\n') || '1. [待确认]'}\n\n【还不熟的】\n- ${unsure}\n\n【下次上课前】\n- [ ] ${hw.replace(/^作业[:：]?\s*/,'')}\n\n【下次重点】\n- ${next}`,
+      todo: '', dec: '', doubt: doubt.length ? doubt.join('\n- ') : '无'
+    };
+  }
+  return {
+    key: key.map(s=>`- ${s}`).join('\n'),
+    dec: dec.length ? dec.map((s,i)=>`${i+1}. ${s}`).join('\n') : '[待确认：有没有定下来的事]',
+    todo: todo.length ? todo.map(s=>`| ${s} | [待确认] | [待确认] |`).join('\n') : '| 无 | — | — |',
+    doubt: doubt.length ? doubt.map(s=>`- [待确认] ${s}`).join('\n') : '- 无',
+    disagree: disagree.length ? disagree.map(s=>`- ${s}`).join('\n') : '- 无',
+    key2: lines.filter(s => /(下次|下周|下次会)/.test(s))[0] || '[待确认：下次会议时间]'
+  };
+}
+function renderSum(){
+  const raw = $('#sumIn').value, type = $('#sumType').value;
+  const s = buildSummary(raw, type);
+  if(!s){ toast('先写几条记录'); return; }
+  const out = $('#sumOut');
+  if(type === 'cls'){
+    out.innerHTML = `
+      <div class="out"><h3>3 行要点</h3>${esc(s.key)}</div>
+      <div class="out"><h3>家长版（可复制）</h3>${esc(s.parent)}<div class="copy"><button class="btn" onclick="copyText(this.closest('.out').querySelector('div').textContent)">复制家长版</button></div></div>
+      <div class="out"><h3>学生版（可复制）</h3>${esc(s.student)}</div>
+      <div class="out"><h3>待确认 / 风险</h3>${esc(s.doubt || '无')}</div>`;
+  } else {
+    out.innerHTML = `
+      <div class="out"><h3>3 行要点</h3>${esc(s.key)}</div>
+      <div class="out"><h3>已定事项</h3>${esc(s.dec)}</div>
+      <div class="out"><h3>待办</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+          <tr style="color:var(--text3);text-align:left"><th style="padding:4px 6px">事项</th><th>谁</th><th>截止</th></tr>
+          ${s.todo.split('\n').map(r=>r.split('|').slice(1,-1).map(c=>`<td style="padding:6px;border-top:1px dashed var(--soft)">${esc(c.trim())}</td>`).join('')).map(r=>`<tr>${r}</tr>`).join('')}
+        </table>
+      </div>
+      <div class="out"><h3>待讨论 / 分歧</h3>${esc(s.disagree)}</div>
+      <div class="out"><h3>待确认 / 风险</h3>${esc(s.doubt)}</div>
+      <div class="out"><h3>下次会议</h3>${esc(s.key2)}</div>`;
+  }
+  toast('已生成');
+}
+$('#sumGo').addEventListener('click', renderSum);
+$('#sumType').addEventListener('change', () => { $('#sumIn').value = SUM_SAMPLE[$('#sumType').value] || ''; renderSum(); });
+$('#sumSample').addEventListener('click', () => { $('#sumIn').value = SUM_SAMPLE[$('#sumType').value] || ''; renderSum(); });
+$('#sumClear').addEventListener('click', () => { $('#sumIn').value = ''; $('#sumOut').innerHTML = '<p class="hint" style="margin:0">点「生成」后这里出现结果。</p>'; });
+
+/* ================= 难沟通话术 ================= */
+const TALK = {
+  slow: {
+    title: '进度慢 / 拖期',
+    v: [
+      { tone:'温和', text:'咱们这件事目前比计划慢了一点，我先把现在到哪一步、卡在哪里跟您同步一下。{fact} 您看这样行不行：我们先按新的时间点走，中间我每周跟您同步一次进度，免得您这边一直等着。' },
+      { tone:'中性', text:'进度这边我需要跟您说明一下：目前确实比原计划慢了，原因是{fact} 我这边接下来会先保证[最重要的那部分]先交付，时间定在{时间}。您这边如果等不了，我们可以商量调整范围，但原定内容不变。' },
+      { tone:'坚定', text:'进度慢这个结果我认，跟您道个歉。{fact} 现在能给的确定时间就是{时间}，再往前赶只会影响质量。要不我们先把必须交的部分保住，其余顺延到下一阶段，您看行吗？' }
+    ]
+  },
+  refund: {
+    title: '对方想退费 / 取消',
+    v: [
+      { tone:'温和', text:'理解您的考虑，先别急着定。{fact} 我想先听听您最不满意的是哪一点，看能不能在我们这边调整；如果确实不合适，退费按原约定怎么算我给您列清楚，不让您吃亏。' },
+      { tone:'中性', text:'退款可以谈，先把规则说清楚：已交付的部分按[约定]结算，未发生的部分退。{fact} 您这边确认一下，是退掉全部还是调整到下一个阶段？我按您选的出方案。' },
+      { tone:'坚定', text:'退费我们按合同来，不拖不扣。{fact} 但已经发生的工作量和已经交付物不退，这点合同里写了。您确认要退的话，我这边把结算清单发给您，今天就能处理。' }
+    ]
+  },
+  price: {
+    title: '提价',
+    v: [
+      { tone:'温和', text:'跟您同步一个调整：从下阶段开始价格会到[新价格]。原因是{fact} 之前的价格是起步价，现在交付的东西比原来多了一块。您要是这周定，还是按老价格算。' },
+      { tone:'中性', text:'价格这边从[时间]起调到[新价格]，原因是交付范围扩了（新增[内容]）。{fact} 老客户有[优惠/过渡期]，您看要不要提前续。' },
+      { tone:'坚定', text:'价格从[时间]起是[新价格]，这个没得再降，因为再降就做不了现在这个质量。{fact} 您要续，我会把新增的部分也写清楚；不续也完全理解，我们把剩下的做完。' }
+    ]
+  },
+  extra: {
+    title: '临时加需求',
+    v: [
+      { tone:'温和', text:'这个想法可以加，我先确认一下：它不在原来范围里。{fact} 我这边有两种做法：加钱加时间，或者把原范围里的[某块]换掉。您选一个，我马上排。' },
+      { tone:'中性', text:'需求可以接，但会影响时间或价格，二选一：要么按新范围加[金额]/顺延[天数]，要么砍掉原有的[某块]。{fact} 您定，我记录。' },
+      { tone:'坚定', text:'加需求可以，但原定的[时间/价格]得跟着变，不然交不出现在的质量。{fact} 您给我一句准话：加钱顺延，还是不加、按原计划。' }
+    ]
+  },
+  renew: {
+    title: '对方不想续费',
+    v: [
+      { tone:'温和', text:'理解的，先谢谢这段时间的信任。{fact} 如果之后有需要随时找我；也麻烦您帮我想一句：是哪里让您觉得不值得续？我改。' },
+      { tone:'中性', text:'没问题，不续我们按约把剩下的交付完。{fact} 走之前想跟您确认一下：是有具体不满意的地方，还是暂时不需要了？如果是前者，我可以先补。' },
+      { tone:'坚定', text:'好的，尊重您的决定。{fact} 剩余服务我按合同做完；如果之后想回来，老客户价格我保留一个月。' }
+    ]
+  }
+};
+function renderTalk(){
+  const scene = $('#tkScene').value, who = $('#tkWho').value;
+  const fact = ($('#tkFact').value || '').trim();
+  const s = TALK[scene];
+  const f = fact ? `（${fact}）` : '';
+  const html = `<div class="out" style="background:transparent;border:0;padding:0 0 4px;color:var(--text3);font-size:12px">对${esc(who)} · ${s.title}</div>` +
+    s.v.map(x => `<div class="out"><h3>${x.tone}</h3>${esc(x.text.replace(/\{fact\}/g, f).replace(/\{时间\}/g, '[待填时间]'))}<div class="copy"><button class="btn" data-copy="${esc(x.tone)}">复制</button></div></div>`).join('') +
+    `<p class="hint">方括号 [ ] 是要你填的：时间、金额、范围。别把 [ ] 原样发出去。</p>`;
+  $('#tkOut').innerHTML = html;
+  document.querySelectorAll('#tkOut [data-copy]').forEach(b => b.addEventListener('click', () => {
+    const i = [...document.querySelectorAll('#tkOut [data-copy]')].indexOf(b);
+    copyText(s.v[i].text.replace(/\{fact\}/g, f).replace(/\{时间\}/g, '[待填时间]'));
+  }));
+}
+$('#tkGo').addEventListener('click', renderTalk);
+$('#tkScene').addEventListener('change', renderTalk);
+$('#tkWho').addEventListener('change', renderTalk);
+renderTalk && renderTalk();
+</script>
+</body>
+</html>
